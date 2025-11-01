@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\ViewModels\MoviesViewModel;
+use App\ViewModels\MovieViewModel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 
@@ -28,11 +30,9 @@ class MoviesController extends Controller
             return [$genre['id'] => $genre['name']];
         });
 
-        return view('index',[
-            'popularMovies' => $popularMovies,
-            'nowPlayingMovies' => $nowPlayingMovies,
-            'genres' => $genres,
-        ]);
+        $moviesViewModel = new MoviesViewModel($popularMovies,$nowPlayingMovies,$genres);
+
+        return view('movies.index',$moviesViewModel);
     }
 
     /**
@@ -60,9 +60,9 @@ class MoviesController extends Controller
         ->get(env('TMDB_HOST').'movie/'.$id.'?append_to_response=credits,videos,images')
         ->json();
 
-        return view('show',[
-            'movie' => $movie,
-        ]);
+        $movieViewModel = new MovieViewModel($movie);
+
+        return view('movies.show',$movieViewModel);
     }
 
     /**
