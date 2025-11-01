@@ -1,7 +1,18 @@
-<div>
-    <div class="relative">
-        <input type="text" wire:keyup.debounce.500ms="updateSearch($event.target.value)" class="bg-gray-800 text-sm rounded-full w-64 px-4 pl-8 py-1 focus:outline-gray-700" 
-        placeholder="Search">
+<div class="relative" 
+    x-data="{isOpen: true}" 
+    @click.away="isOpen = false"
+    >
+        <input type="text" 
+            wire:model.live.debounce.500ms="search"
+            x-ref="search"
+            @keydown.window.prevent.slash="$refs.search.focus()"
+            @focus="isOpen = true"
+            @keydown="isOpen = true"
+            @keydown.escape.window="isOpen = false"
+            @keydown.shift.tab="isOpen = false"
+            class="bg-gray-800 text-sm rounded-full w-64 px-4 pl-8 py-1 focus:outline-gray-700" 
+            placeholder="Search"
+        >
     <div class="absolute top-0">
         <svg class="fill-current w-4 text-gray-500 mt-2 ml-2" viewBox="0 0 24 24">
             <path 
@@ -11,12 +22,19 @@
         </svg>
     </div>
     @if (strlen($search) >= 2)
-    <div class="absolute text-sm bg-gray-800 rounded w-64 mt-2">
+    <div class="z-50 absolute text-sm bg-gray-800 rounded w-64 mt-4"
+     x-show.transition.opacity="isOpen"
+     @keydown.escape.window="isOpen = false"
+     >
        <ul>
         @if (count($searchResults) > 0)
              @foreach ($searchResults as $result)
                 <li class="border-b border-gray-700">
-                    <a href="{{ route('movies.show', $result['id']) }}" class="block hover:bg-gray-700 px-3 py-3 flex items-center">
+                    <a href="{{ route('movies.show', $result['id']) }}" class="block hover:bg-gray-700 px-3 py-3 flex items-center"
+                       @if ($loop->last)
+                           @keydown.tab="isOpen = false"
+                       @endif
+                    >
                         @if ($result['poster_path'])
                             <img src="{{ 'https://image.tmdb.org/t/p/w92/' . $result['poster_path'] }}" alt="poster" class="w-8">
                             @else
@@ -35,10 +53,3 @@
     </div>
     @endif
 </div>
-</div>
-<script src="https://unpkg.com/alpinejs" defer></script>
-<script>
-    window.deferLoadingAlpine = function (callback) {
-        window.addEventListener('alpine:initialized', callback)
-    }
-</script>
